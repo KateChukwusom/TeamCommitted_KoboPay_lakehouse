@@ -35,3 +35,26 @@ def bronze_banks():
         .drop("_rescued_data", "_autoloader_rescued")
         
     return df
+
+
+    # ---------------------- Bronze failed_payment_reasons Table ----------------------------------------------------------------
+@dp.table(
+    name = "failed_payment_reasons",
+    comment = "Ingestion from failed_payment_reasons Volumes into Bronze failed_payment_reasons Streaming table"
+)
+def bronze_failed_payment_reasons():
+    df = spark.readStream.format("cloudFiles")\
+        .option("cloudFiles.format", "parquet")\
+        .option("rescuedDataColumn", "_autoloader_rescued")\
+        .load("/Volumes/kobopay/bronze/landing_vol/failed_payment_reasons")\
+        .select("*",
+        col("_metadata.file_path").alias("_source_file"),
+        current_timestamp().alias("_ingested_at"))\
+        .drop("_rescued_data", "_autoloader_rescued")
+        
+    return df
+
+
+
+
+
