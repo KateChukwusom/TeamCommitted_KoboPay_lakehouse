@@ -54,6 +54,39 @@ def bronze_failed_payment_reasons():
         
     return df
 
+# ---------------Bronze wallets bronze table-----------------
+@dp.table(
+    name = "wallets",
+    comment = "Ingestion from wallets Volumes into Bronze wallets streaming table"
+)
+def bronze_wallets():
+    df = spark.readStream.format("cloudFiles")\
+        .option("cloudFiles.format", "parquet")\
+        .option("rescuedDataColumn", "_autoloader_rescued")\
+        .load("/Volumes/kobopay/bronze/landing_vol/wallets")\
+        .select("*",
+        col("_metadata.file_path").alias("_source_file"),
+        current_timestamp().alias("_ingested_at"))\
+        .drop("_rescued_data", "_autoloader_rescued")
+        
+    return df
 
+
+# ---------------Bronze transactions bronze table-----------------
+@dp.table(
+    name = "transaction",
+    comment = "Ingestion from transaction Volumes into Bronze transaction streaming table"
+)
+def bronze_transaction():
+    df = spark.readStream.format("cloudFiles")\
+        .option("cloudFiles.format", "parquet")\
+        .option("rescuedDataColumn", "_autoloader_rescued")\
+        .load("/Volumes/kobopay/bronze/landing_vol/transaction")\
+        .select("*",
+        col("_metadata.file_path").alias("_source_file"),
+        current_timestamp().alias("_ingested_at"))\
+        .drop("_rescued_data", "_autoloader_rescued")
+        
+    return df
 
 
