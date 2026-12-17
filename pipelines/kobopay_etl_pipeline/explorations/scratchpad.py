@@ -5,3 +5,8 @@
 # ///
 # MAGIC %sql
 # MAGIC select * from kobopay.bronze.banks
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC DESCRIBE HISTORY kobopay.bronze.banks;
