@@ -57,4 +57,3 @@ def bronze_failed_payment_reasons():
 
 
 
-
