@@ -400,8 +400,6 @@ Each expectation specifies a condition that records must satisfy. The handling o
 
 ## 9. Gold Layer and Business Analytics
 
-**Status: Planned / In Progress**
-
 The Gold layer contains business-oriented datasets designed to answer KoboPay's operational and financial questions.
 
 The analytical outputs are built on validated Silver datasets.
