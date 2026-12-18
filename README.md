@@ -716,13 +716,12 @@ The following areas guide our cost-conscious engineering decisions.
 
 ### 14.1 Compute Management
 
-Compute selection reflects the actual workload rather than defaulting to unnecessarily large resources.
+Compute selection and ingestion triggers reflect the actual workload rather than defaulting to unnecessarily large or always-on resources.
 
-The final documentation recorded:
-
-- Compute type used for pipeline execution: A serverless compute.
-- Size of the compute:  2x-Small SQL warehouse size set to 5 mins
-- Rationale: Serverless compute was chosen over a job cluster specifically for this project because it is scalable, cost-optimized and reduces infrastructure overhead 
+* **Compute Type Used for Pipeline Execution:** Serverless compute.
+* **Size of the Compute:** 2X-Small SQL Warehouse configured with a 5-minute auto-stop timeout.
+* **Incremental Trigger Optimization (`availableNow`):** Configured Auto Loader ingestion with `trigger(availableNow=True)` (triggered Lakeflow pipeline execution) rather than continuous 24/7 streaming. This processes all newly arrived files in micro-batches and immediately shuts down compute once caught up, eliminating idle cluster costs.
+* **Rationale:** Serverless compute was chosen over dedicated job clusters specifically for this project because it scales automatically to match workload demand, eliminates idle cluster spin-up and teardown overhead, and minimizes overall compute costs when paired with `availableNow` batch-style streaming triggers and aggressive auto-termination.
 
 ### 14.2 Incremental Processing
 
