@@ -618,7 +618,9 @@ The orchestration design will account for:
 - Failure notifications.
 - Successful completion monitoring.
 
-The final Job configuration and execution evidence will be documented here.
+The final Job configuration and execution evidence here.
+
+![KoboPay Lakehouse Architecture](images/pipeline.png)
 
 ![KoboPay Lakehouse Architecture](images/successful_run.png)
 
@@ -751,6 +753,9 @@ To ensure reliable production execution and rapid incident response, the Lakeflo
 ![KoboPay Lakehouse Architecture](images/image.png)
 
 
+![KoboPay Lakehouse Architecture](images/failed_alert.png)
+
+
 ### 14.2 Incremental Processing
 
 Auto Loader supports incremental file discovery and processing.
@@ -844,7 +849,6 @@ Rather than maintaining separate copies of transformation logic for each team me
 This provides a consistent codebase, makes integration easier, and allows the team to review and maintain transformations collectively.
 
 
-![KoboPay Lakehouse Architecture](images/pipeline.png)
 
 ### 16.2 Collaborative Development Model
 
