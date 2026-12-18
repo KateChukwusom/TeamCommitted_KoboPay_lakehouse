@@ -717,7 +717,7 @@ Processing newly discovered files instead of repeatedly reloading the entire sou
 
 ### 14.3 Pipeline Scheduling
 
-Pipeline execution frequency should reflect the arrival pattern of the source files.
+Pipeline execution frequency reflects the arrival pattern of the source files.
 
 Since the transaction data arrives in weekly batches, scheduling should avoid unnecessary executions when no new data is available.
 
@@ -743,7 +743,7 @@ At significantly larger data volumes, approximately 100 times the current worklo
 - Storage retention policies.
 - Scheduling frequency and workload concurrency.
 
-Optimization decisions will be driven by actual workload measurements rather than introducing additional infrastructure prematurely.
+Optimization decisions are driven by actual workload measurements rather than introducing additional infrastructure prematurely.
 
 ---
 
@@ -779,15 +779,13 @@ TeamCommitted_KoboPay_lakehouse/
 │       ├── explorations/
 │       │
 │       └── transformations/
+│           ├── bronze.py
 │           ├── silver.py
-│           ├── silver_users.py
-│           ├── silver_wallets.py
-│           └── [additional transformation modules]
+│           ├── gold.py
+│           └
 │
 └── README.md
 ```
-
-Additional directories such as `sql/` and `tests/` can be introduced as analytical queries and automated validation scripts are committed.
 
 
 
@@ -828,13 +826,13 @@ pipelines/
         ├── bronze.py
         ├── silver.py
         ├── gold.py
-        └── [Additional transformation modules]
+        
 ```
 
 
 ### 16.3 Pull Request Workflow
 
-The expected development process is:
+The development process followed:
 
 1. Pull the latest changes from `main`.
 2. Create or switch to an individual feature branch.
@@ -848,32 +846,15 @@ The expected development process is:
 
 The `Protect-mainbranch` ruleset enforces controlled integration into the shared branch.
 
-### 16.4 Commit Standards
 
-Commits should describe the actual changes introduced.
-
-Examples:
-
-```text
-feat: implement incremental bronze ingestion
-
-feat: add silver transaction transformations
-
-fix: correct duplicate transaction handling
-
-test: add silver transaction validation queries
-
-docs: document lakehouse architecture
-```
-
-Every team member is expected to contribute through regular, meaningful commits.
+Every team member contributed through regular, meaningful commits.
 
 
 
 ## 17. Implementation Status
 
 The table below distinguishes completed infrastructure and ingestion work from ongoing engineering and analytical deliverables.
-```
+
 | Component | Status |
 |---|---|
 | Azure Storage Account and ADLS Gen2 | Completed |
@@ -894,18 +875,18 @@ The table below distinguishes completed infrastructure and ingestion work from o
 | Board-level analytical results | Pending |
 | Cost configuration evidence | Pending documentation |
 
-```
+
 
 ## 18. Team Members
 
 **Team Committed**
-```
+
 | Team Member | Role | Key Contributions |
 |---|---|---|
 | Osakpolor Ogieriakhi | Team Lead & Data Platform Engineer | Led team coordination; provisioned Azure infrastructure, configured storage and Databricks connectivity, implemented data ingestion, and coordinated Lakeflow Jobs orchestration. |
 | Kate Chisom | Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
 | Immaculate Okoro| Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
-```
+
 
 ### Shared Contributions
 
