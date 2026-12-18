@@ -4,7 +4,8 @@
 # environment_version = "6"
 # ///
 # MAGIC %sql
-# MAGIC select count(*) from kobopay.silver.transaction
+# MAGIC select * from kobopay.silver.failed_payment_reasons;
+# MAGIC
 # MAGIC
 # MAGIC
 
