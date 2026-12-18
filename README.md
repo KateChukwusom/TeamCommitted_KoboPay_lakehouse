@@ -300,7 +300,16 @@ Unity Catalog
     │   ├── fct_wallets
     │   ├── dim_users
     |   ├── dim_banks
-    │   ├── dim
+    │   ├── dim_failure_reasons
+    |    ├── agg_bank_daily
+    │   ├── agg_corridor_daily
+    │   ├── user_risk
+    │   ├── vw_bank_failure_monthy
+    |   ├── vw_corridor_monthly
+    │   ├── vw_double_charges
+    |   ├── vw_peak_hours
+    │   ├── vw_suspicious_accounts
+    
     
 ```
 
