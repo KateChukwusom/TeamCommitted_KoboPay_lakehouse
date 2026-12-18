@@ -1,12 +1,11 @@
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
-from pyspark.sql.window import Window
 
 # Daily limit (NGN) expected for each KYC tier
 TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3 THEN 5000000 END"
 
 
-# ====================== SILVER WALLETS (source: bronze `wallets` + silver_users) ===================================
+# ====================== SILVER WALLETS (source: bronze `wallets` + kobopay.silver.users) ===========================
 # Fixes applied:
 #   1. data types        -> opened_date STRING -> DATE, daily_limit_ngn / current_balance_ngn STRING -> DECIMAL(18,2)
 #   2. orphan wallets    -> has_matching_user = 'Yes'/'No' for the 12 wallets (U99000-U99011) with no user
@@ -19,7 +18,7 @@ TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3
 #                           caps daily spending, not the balance, so this is NOT an error.
 #   6. consistency       -> expectations that daily_limit matches KYC tier and opened_date = user signup_date
 @dp.table(
-    name="silver_wallets",
+    name="kobopay.silver.wallets",
     comment="Cleaned wallets: typed columns, effective_status derived from owner status, orphan wallets flagged"
 )
 @dp.expect_or_fail("wallet_id_not_null", "wallet_id IS NOT NULL")
@@ -31,21 +30,26 @@ TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3
 @dp.expect("limit_matches_kyc_tier", "has_matching_user = 'No' OR daily_limit_ngn = {}".format(TIER_LIMIT_SQL))
 @dp.expect("opened_on_signup_date", "has_matching_user = 'No' OR opened_date = user_signup_date")
 def silver_wallets():
-    users = spark.read.table("silver_users").select(
+    users = dp.read("kobopay.silver.users").select(
         "user_id",
         F.col("account_status").alias("user_account_status"),
         F.col("kyc_tier").alias("user_kyc_tier"),
         F.col("signup_date").alias("user_signup_date"),
     )
-    per_user = Window.partitionBy("user_id")
+    wallet_counts = (
+        dp.read("wallets")
+        .groupBy("user_id")
+        .agg(F.count("wallet_id").alias("user_wallet_count"))
+    )
     return (
-        spark.read.table("wallets")
+        dp.read_stream("wallets")
         # 1. Cast to proper types
         .withColumn("opened_date", F.to_date("opened_date", "yyyy-MM-dd"))
         .withColumn("daily_limit_ngn", F.col("daily_limit_ngn").cast("decimal(18,2)"))
         .withColumn("current_balance_ngn", F.col("current_balance_ngn").cast("decimal(18,2)"))
-        # Bring in owner status (left join keeps orphan wallets)
+        # Bring in owner status and wallet count (left joins keep orphan wallets)
         .join(users, "user_id", "left")
+        .join(wallet_counts, "user_id", "left")
         # 2. Orphan wallet flag
         .withColumn(
             "has_matching_user",
@@ -58,8 +62,6 @@ def silver_wallets():
                 (F.col("wallet_status") == "ACTIVE") & (F.col("user_account_status") == "ACTIVE"), "Yes"
             ).otherwise("No")
         )
-        # 4. Number of wallets held by the same user
-        .withColumn("user_wallet_count", F.count("wallet_id").over(per_user))
         # 5. Balance above daily limit (informational flag)
         .withColumn(
             "balance_above_limit",

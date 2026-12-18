@@ -1,6 +1,5 @@
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
-from pyspark.sql.window import Window
 
 # ---------------------- 1. State standardisation ----------------------------------------------------------------
 # Bronze `state` has 87 spellings for 18 states (e.g. "LAG", "lagos", "Lagos State", "Abuja FCT").
@@ -37,7 +36,7 @@ def standardize_state(col_name):
 
 # ====================== SILVER USERS (source: bronze `users`) ======================================================
 # Fixes applied:
-#   1. duplicates  -> 25 exact duplicate rows removed; one row per user_id (latest ingested record wins)
+#   1. duplicates  -> 25 exact duplicate rows removed; one row per user_id
 #   2. state       -> 87 spellings standardised to 18 canonical names (see STATE_LOOKUP)
 #   3. data types  -> signup_date STRING -> DATE, kyc_tier STRING -> INT
 # Notes:
@@ -47,7 +46,7 @@ VALID_STATES_SQL = ", ".join("'{}'".format(s) for s in VALID_STATES)
 
 
 @dp.table(
-    name="silver_users",
+    name="kobopay.silver.users",
     comment="Cleaned users: standardised state, deduplicated on user_id, typed signup_date and kyc_tier"
 )
 @dp.expect_or_fail("user_id_not_null", "user_id IS NOT NULL")
@@ -57,15 +56,10 @@ VALID_STATES_SQL = ", ".join("'{}'".format(s) for s in VALID_STATES)
 @dp.expect("valid_kyc_tier", "kyc_tier IN (1, 2, 3)")
 @dp.expect("valid_account_status", "account_status IN ('ACTIVE', 'DORMANT')")
 def silver_users():
-    latest_first = Window.partitionBy("user_id").orderBy(
-        F.col("_ingested_at").desc(), F.col("_source_file").desc()
-    )
     return (
-        spark.read.table("users")
-        # 1. Deduplicate: keep latest record per user_id
-        .withColumn("_rn", F.row_number().over(latest_first))
-        .filter(F.col("_rn") == 1)
-        .drop("_rn")
+        dp.read_stream("users")
+        # 1. Deduplicate: keep one record per user_id (streaming-compatible)
+        .dropDuplicates(["user_id"])
         # 2. Standardise state
         .withColumn("state", standardize_state("state"))
         # 3. Cast to proper types
