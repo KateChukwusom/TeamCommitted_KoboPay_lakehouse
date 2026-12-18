@@ -785,12 +785,14 @@ TeamCommitted_KoboPay_lakehouse/
 │   └── [additional project documentation]
 │
 ├── notebooks/
-│   └── [Databricks notebooks]
+│   
 │
 ├── pipelines/
 │   └── kobopay_etl_pipeline/
 │       │
 │       ├── explorations/
+│       │    ├── tests
+│       │        ├── tests.sql
 │       │
 │       └── transformations/
 │           ├── bronze.py
@@ -834,7 +836,8 @@ pipelines/
 └── kobopay_etl_pipeline/
     │
     ├── explorations/
-    │   └── [Exploratory scripts and development work]
+    │   └── tests
+    |       └── tests.sql
     │
     └── transformations/
         ├── bronze.py
