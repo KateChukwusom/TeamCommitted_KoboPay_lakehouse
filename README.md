@@ -1,6 +1,6 @@
 
 # KoboPay Lakehouse | Team Committed
-TeamCommitted's LDUG HackDecember 2026 entry: a reliable, cost-aware medallion lakehouse for KoboPay on Databricks Free Edition, built with Auto Loader, Lakeflow pipelines, Unity Catalog, and Lakeflow Jobs.
+TeamCommitted's LDUG HackDecember 2026 entry: a reliable, cost-aware medallion lakehouse for KoboPay on Databricks Paid Edition, built with Auto Loader, Lakeflow pipelines, Unity Catalog, and Lakeflow Jobs.
 
 **Building a reliable, governed, and cost-aware lakehouse for KoboPay's festive-season transaction analytics.**
 
