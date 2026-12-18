@@ -701,15 +701,13 @@ The following areas guide our cost-conscious engineering decisions.
 
 ### 14.1 Compute Management
 
-Compute selection should reflect the actual workload rather than defaulting to unnecessarily large resources.
+Compute selection reflects the actual workload rather than defaulting to unnecessarily large resources.
 
-The final documentation will record:
+The final documentation recorded:
 
-- Compute type used for pipeline execution.
-- Serverless or cluster configuration.
-- SQL warehouse size, where applicable.
-- Auto-stop or automatic termination settings.
-- The rationale behind the selected configuration.
+- Compute type used for pipeline execution: A serverless compute.
+- Size of the compute:  2x-Small SQL warehouse size set to 5 mins
+- Rationale: Serverless compute was chosen over a job cluster specifically for this project because it is scalable, cost-optimized and reduces infrastructure overhead 
 
 ### 14.2 Incremental Processing
 
