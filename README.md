@@ -528,11 +528,28 @@ The ingestion and transformation processes must account for differences in sourc
 
 The final implementation documents:
 
-- Supported source formats.
-- Schema inference or explicit schema definitions.
-- Handling of unexpected columns.
-- Handling of missing or incompatible fields.
-- Recovery procedures when source schemas change.
+## Schema Management & Ingestion Governance
+
+To handle source file ingestion and schema changes reliably across the Bronze and Silver layers, we implemented the following controls in `bronze.py` and our Silver transformation modules:
+
+* **Supported Source Formats:** Configured Databricks **Auto Loader (`cloudFiles`)** with `.option("cloudFiles.format", "parquet")` to incrementally ingest Parquet files from Unity Catalog Volumes (`/Volumes/kobopay/bronze/landing_vol/`).
+  
+* **Schema Inference & Explicit Schema Definitions:**
+  * **Bronze Layer:** Leveraged Auto Loader's built-in schema inference on Parquet metadata, enriching every record with lineage columns (`_source_file` via `_metadata.file_path` and `_ingested_at` via `current_timestamp()`).
+    
+  * **Silver Layer:** Enforced explicit schema contracts using strict type conversions (`DATE`, `INT`, `DECIMAL(18,2)`) and explicit `.select(...)` projections across `silver_users`, `silver_wallets`, and `silver_transactions`.
+    
+* **Handling of Unexpected Columns:** Relied on Lakeflow Declarative Pipelines' default Auto Loader schema evolution (`addNewColumns`), which automatically detects new source columns, updates the inferred schema, and appends them to Bronze tables—while explicit `.select(...)` projections in Silver shield downstream models from unapproved columns.
+  
+* **Handling of Missing or Incompatible Fields:**
+  * **Missing Fields:** Columns omitted from incoming Parquet batches are ingested as `NULL` in Bronze and validated in Silver using `@dp.expect` and `@dp.expect_or_fail` rules
+    
+  * **Incompatible Fields:** Configured Auto Loader's `rescuedDataColumn` (`_autoloader_rescued`) during stream read to prevent type-mismatch crashes, while keeping Bronze schemas lean by dropping transient rescued columns prior to Silver type-casting and expectation checks. *(Note: Retaining `_autoloader_rescued` in Bronze is recommended for future production auditing of type-mismatched payloads).*
+    
+* **Recovery Procedures for Source Schema Changes:**
+  * **Additive Schema Changes:** Auto Loader automatically records the updated schema in its managed pipeline checkpoint and resumes incremental ingestion on the next run without manual intervention.
+    
+  * **Breaking Schema Changes:** When incompatible column types or structural changes occur, recovery is executed by updating the explicit type-casting and `.select(...)` definitions in the Silver transformation scripts and triggering a **Full Refresh** on the affected Lakeflow pipeline tables.
 
 ### 10.5 Retries and Failure Alerts
 
