@@ -796,26 +796,48 @@ TeamCommitted_KoboPay_lakehouse/
 
 Additional directories such as `sql/` and `tests/` can be introduced as analytical queries and automated validation scripts are committed.
 
----
 
-## 16. Team Workflow and Collaboration
 
-The project uses GitHub for version control and collaborative development.
+## 16. Shared Pipeline Development and Collaboration
 
-### 16.1 Feature Branch Development
+### 16.1 The `kobopay_etl_pipeline` Directory
 
-Team members develop independently using feature branches created from the latest `main` branch.
+The `kobopay_etl_pipeline` directory serves as the shared source-code location for the KoboPay Lakeflow Declarative Pipeline.
 
-### 16.2 Isolated Development
+Rather than maintaining separate copies of transformation logic for each team member, we adopted a shared-code development approach. Team members contribute individual Python modules and transformation logic within the same pipeline directory.
 
-Transformation logic is developed and tested using individual sandbox schemas, for example:
+This provides a consistent codebase, makes integration easier, and allows the team to review and maintain transformations collectively.
 
-```text
-bronze_kate
-bronze_lita
+### 16.2 Collaborative Development Model
+
+Our collaborative workflow separates code ownership from pipeline execution.
+
+- **Shared source code:** Team members develop their respective transformation modules within the `kobopay_etl_pipeline` directory.
+- **Independent development:** Each team member works on a dedicated Git feature branch.
+- **Isolated execution:** Individual pipeline configurations are used to develop, dry-run, and validate transformations against personal sandbox schemas without modifying shared production tables.
+- **Code integration:** Once changes have been validated, they are pushed to GitHub through feature branches and submitted for peer review.
+- **Shared deployment:** Approved changes are merged into `main` and become available to the team's shared pipeline implementation.
+
+This approach allows multiple engineers to work on the same pipeline codebase without requiring them to execute transformations against the same target schema during development.
+
+### 16.3 Pipeline Source-Code Organization
+
+The pipeline directory separates exploratory work from reusable transformation logic.
+
+```
+pipelines/
+└── kobopay_etl_pipeline/
+    │
+    ├── explorations/
+    │   └── [Exploratory scripts and development work]
+    │
+    └── transformations/
+        ├── silver.py
+        ├── silver_users.py
+        ├── silver_wallets.py
+        └── [Additional transformation modules]
 ```
 
-This protects shared production tables from unintended modifications during development.
 
 ### 16.3 Pull Request Workflow
 
@@ -853,12 +875,12 @@ docs: document lakehouse architecture
 
 Every team member is expected to contribute through regular, meaningful commits.
 
----
+
 
 ## 17. Implementation Status
 
 The table below distinguishes completed infrastructure and ingestion work from ongoing engineering and analytical deliverables.
-
+```
 | Component | Status |
 |---|---|
 | Azure Storage Account and ADLS Gen2 | Completed |
@@ -879,23 +901,24 @@ The table below distinguishes completed infrastructure and ingestion work from o
 | Board-level analytical results | Pending |
 | Cost configuration evidence | Pending documentation |
 
-----
+```
 
 ## 18. Team Members
 
 **Team Committed**
-
+```
 | Team Member | Role | Key Contributions |
 |---|---|---|
 | Osakpolor Ogieriakhi | Team Lead & Data Platform Engineer | Led team coordination; provisioned Azure infrastructure, configured storage and Databricks connectivity, implemented data ingestion, and coordinated Lakeflow Jobs orchestration. |
 | Kate Chisom | Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
 | Immaculate Okoro| Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
+```
 
 ### Shared Contributions
 
 All three team members collaborated on business logic implementation, analytical problem-solving, and deriving insights to address KoboPay's business requirements.
 
----
+
 
 ## Project Documentation and References
 
@@ -909,7 +932,7 @@ All three team members collaborated on business logic implementation, analytical
 - [Delta Lake OPTIMIZE](https://docs.databricks.com/aws/en/delta/optimize)
 - [Delta Lake VACUUM](https://docs.databricks.com/aws/en/delta/vacuum)
 
----
+
 
 **Team Committed**
 
