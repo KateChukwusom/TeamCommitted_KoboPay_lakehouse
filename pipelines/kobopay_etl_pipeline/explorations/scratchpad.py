@@ -4,8 +4,8 @@
 # environment_version = "6"
 # ///
 # MAGIC %sql
-# MAGIC select * from kobopay.bronze.transaction
-# MAGIC limit 1
+# MAGIC select count(*) from kobopay.silver.transaction
+# MAGIC
 # MAGIC
 
 # COMMAND ----------

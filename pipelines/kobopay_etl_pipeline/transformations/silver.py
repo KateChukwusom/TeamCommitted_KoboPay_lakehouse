@@ -1,7 +1,6 @@
 from pyspark import pipelines as dp
 from pyspark.sql.functions import *
 
-
 # Bank name patterns mapped to the bank names in the banks reference table.
 # Patterns are checked in order and the first match wins, so "FIRST CITY"
 # must be listed before "FIRST BANK".
@@ -28,10 +27,13 @@ alias_map = create_map(*[lit(x) for kv in state_alias.items() for x in kv])
 
 
 @dp.table(name="kobopay.silver.transaction")
+@dp.expect_or_drop("transaction_id_present", "transaction_id IS NOT NULL")   # the key must exist
 @dp.expect_all({
     "timestamp_parsed": "created_ts IS NOT NULL",
     "status_recognised": "status IN ('SUCCESS','FAILED','PENDING','REVERSED')",
-    "bank_present": "bank_name IS NOT NULL",
+    "bank_recognised": "bank_name != 'UNMAPPED'",
+    "fee_valid": "fee IS NOT NULL",
+    "failure_code_consistent": "(status = 'FAILED' AND failure_reason_code IS NOT NULL) OR (status != 'FAILED' AND failure_reason_code IS NULL)",
 })
 @dp.expect("valid_amount", "NOT is_invalid_amount")   # warn only: rows are kept, the rate is tracked
 def silver_transaction():
@@ -39,17 +41,24 @@ def silver_transaction():
     # Timestamp, ISO format: replace the 'T' with a space and cut off the +01:00 offset
     iso = expr("try_to_timestamp(replace(substring(created_at,1,19),'T',' '), 'yyyy-MM-dd HH:mm:ss')")
 
-    # Bank name: map every spelling to one reference name
+    # Bank name: map every spelling to one reference name.
+    # A missing bank is UNKNOWN. A name that no rule recognises is UNMAPPED.
     raw_bank = upper(trim(col("bank_name")))
-    bank = lit(None).cast("string")
+    mapped_bank = lit(None).cast("string")
     for pattern, name in reversed(bank_rules):
-        bank = when(raw_bank.rlike(pattern), lit(name)).otherwise(bank)
+        mapped_bank = when(raw_bank.rlike(pattern), lit(name)).otherwise(mapped_bank)
+    bank = when(col("bank_name").isNull(), lit("UNKNOWN")).otherwise(coalesce(mapped_bank, lit("UNMAPPED")))
 
     # Destination state: remove a trailing "STATE", expand abbreviations, fix the case
-    # (for example "Lagos State", "lagos" and "LAG" all become "Lagos")
+    # (for example "Lagos State", "lagos" and "LAG" all become "Lagos").
+    # If there is no state: NOT_APPLICABLE for non-transfers, UNKNOWN for transfers.
     state_key = regexp_replace(upper(trim(col("dest_state"))), r"\s+STATE$", "")
     state_full = coalesce(try_element_at(alias_map, state_key), state_key)
-    state = when(state_full == "FCT", lit("FCT")).otherwise(initcap(state_full))
+    state_clean = when(state_full == "FCT", lit("FCT")).otherwise(initcap(state_full))
+    state = coalesce(
+        state_clean,
+        when(upper(col("txn_type")) != "TRANSFER", lit("NOT_APPLICABLE")).otherwise(lit("UNKNOWN")),
+    )
 
     # Status: reduce the spelling variants to SUCCESS, FAILED, PENDING and REVERSED
     raw_status = upper(trim(col("status")))
@@ -68,19 +77,21 @@ def silver_transaction():
     df = (
         spark.readStream.table("kobopay.bronze.transaction")
 
-        # Select and rename the columns we need (created_at is kept until the timestamp is parsed)
+        # Select and rename the columns we need. Empty text in columns that can be
+        # missing is converted to NULL, so there is only one kind of missing value.
+        # created_at is kept until the timestamp is parsed.
         .select(
             col("txn_id").alias("transaction_id"),
             col("sender_wallet_id"),
             col("sender_user_id"),
             col("txn_type"),
-            col("amount_ngn"),
-            col("fee_ngn"),
-            col("bank_name"),
-            col("dest_state"),
+            nullif(trim(col("amount_ngn")), lit("")).alias("amount_ngn"),
+            nullif(trim(col("fee_ngn")), lit("")).alias("fee_ngn"),
+            nullif(trim(col("bank_name")), lit("")).alias("bank_name"),
+            nullif(trim(col("dest_state")), lit("")).alias("dest_state"),
             col("channel"),
             col("status"),
-            col("failure_reason_code"),
+            nullif(trim(col("failure_reason_code")), lit("")).alias("failure_reason_code"),
             col("wallet_debited"),
             col("created_at"),
             col("_ingested_at"),
@@ -96,7 +107,8 @@ def silver_transaction():
             ),
         )
 
-        # Amount and fee: convert text to numbers ("25" and "25.0" both become 25.00)
+        # Amount and fee: convert text to numbers ("25" and "25.0" both become 25.00).
+        # A missing amount stays NULL on purpose and is marked by is_invalid_amount below.
         .withColumn("amount", expr("try_cast(amount_ngn as decimal(18,2))"))
         .withColumn("fee", expr("try_cast(fee_ngn as decimal(18,2))"))
 
