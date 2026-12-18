@@ -3,9 +3,6 @@ from pyspark.sql import Window
 from pyspark.sql.functions import *
 
 
-# ------------------------------------------------------------------------------
-# LOOKUPS
-# ------------------------------------------------------------------------------
 
 # Bank name patterns mapped to the bank names in the banks reference table.
 # Patterns are checked in order and the first match wins, so "FIRST CITY"
@@ -58,9 +55,9 @@ def standardize_state(col_name):
 TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3 THEN 5000000 END"
 
 
-# ------------------------------------------------------------------------------
+
 # TRANSACTION TABLE (streaming table)
-# ------------------------------------------------------------------------------
+
 
 @dp.table(name="kobopay.silver.transaction")
 @dp.expect_or_drop("transaction_id_present", "transaction_id IS NOT NULL")   # the key must exist
@@ -180,9 +177,8 @@ def silver_transaction():
     return df
 
 
-# -----------------------------------------------------------------------------
 # BANKS TABLE (materialized view)
-# -----------------------------------------------------------------------------
+
 
 @dp.materialized_view(name="kobopay.silver.banks")
 @dp.expect_or_drop("bank_code_present", "bank_code IS NOT NULL AND bank_code != ''")
@@ -201,9 +197,7 @@ def silver_banks():
     )
 
 
-# -----------------------------------------------------------------------------
 # FAILED PAYMENT REASONS TABLE (materialized view)
-# -----------------------------------------------------------------------------
 
 @dp.materialized_view(name="kobopay.silver.failed_payment_reasons")
 @dp.expect_or_drop("reason_code_present", "reason_code IS NOT NULL AND reason_code != ''")
@@ -225,9 +219,8 @@ def silver_failed_payment_reasons():
     )
 
 
-# ------------------------------------------------------------------------------
 # SILVER USERS (materialized view)
-# ------------------------------------------------------------------------------
+
 
 @dp.materialized_view(
     name="kobopay.silver.users",
@@ -262,9 +255,7 @@ def silver_users():
     )
 
 
-# --------------------------------------------------------------------------------------
 # SILVER WALLETS (materialized view; source: bronze wallets + kobopay.silver.users)
-# --------------------------------------------------------------------------------------
 # Fixes applied:
 #   1. data types       : opened_date STRING to DATE, daily_limit_ngn and current_balance_ngn STRING to DECIMAL(18,2)
 #                         (bad values become NULL instead of failing)
