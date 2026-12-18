@@ -839,7 +839,7 @@ pipelines/
     └── transformations/
         ├── bronze.py
         ├── silver.py
-        ├── gold.py
+        ├── gold.sql
         
 ```
 
