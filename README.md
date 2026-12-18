@@ -831,6 +831,9 @@ Rather than maintaining separate copies of transformation logic for each team me
 
 This provides a consistent codebase, makes integration easier, and allows the team to review and maintain transformations collectively.
 
+
+![KoboPay Lakehouse Architecture](images/pipeline.png)
+
 ### 16.2 Collaborative Development Model
 
 Our collaborative workflow separates code ownership from pipeline execution.
