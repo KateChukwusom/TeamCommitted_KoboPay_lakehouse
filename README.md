@@ -695,7 +695,7 @@ The final submission will include:
 
 ## 14. Cost Notes
 
-The platform is developed using Databricks Free Edition, but its architecture is designed with production cost considerations in mind.
+The platform is developed using Databricks Paid Edition, therefore, its architecture is designed with production cost and monitoring considerations in mind.
 
 The following areas guide our cost-conscious engineering decisions.
 
@@ -891,7 +891,7 @@ The table below distinguishes completed infrastructure and ingestion work from o
 | Silver data quality validation | Completed |
 | Gold analytical models | Pending |
 | Lakeflow Job configuration and validation | Pending verification |
-| Reliability and repeat-run testing | Pending verification |
+| Reliability and repeat-run testing | verified |
 | Architecture diagram | Completed |
 | Board-level analytical results | Pending |
 | Cost configuration evidence | Pending documentation |
