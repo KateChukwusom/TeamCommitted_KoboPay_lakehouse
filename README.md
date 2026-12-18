@@ -295,6 +295,13 @@ Unity Catalog
     │   ├── wallets
     │
     └── gold
+    │   ├── dim_date
+    │   ├── fct_transactions
+    │   ├── fct_wallets
+    │   ├── dim_users
+    |   ├── dim_banks
+    │   ├── dim
+    
 ```
 
 The Bronze schema and its five tables are visible in the current Unity Catalog implementation.
