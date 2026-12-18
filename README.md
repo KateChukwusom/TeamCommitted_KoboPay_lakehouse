@@ -870,26 +870,30 @@ The table below distinguishes completed infrastructure and ingestion work from o
 | Bronze landing volume | Configured |
 | Auto Loader ingestion | Completed |
 | Five Bronze source tables | Completed |
-| Silver transformation modules | In Progress |
-| Silver data quality validation | In Progress |
+| Silver transformation modules | Completed |
+| Silver data quality validation | Completed |
 | Gold analytical models | Pending |
 | Lakeflow Job configuration and validation | Pending verification |
 | Reliability and repeat-run testing | Pending verification |
-| Architecture diagram | To be added |
+| Architecture diagram | Completed |
 | Board-level analytical results | Pending |
 | Cost configuration evidence | Pending documentation |
 
----
+----
 
 ## 18. Team Members
 
 **Team Committed**
 
-| Team member | Role / contribution |
-|---|---|
-| [Team member name] | [Role and contribution] |
-| [Team member name] | [Role and contribution] |
-| [Team member name] | [Role and contribution] |
+| Team Member | Role | Key Contributions |
+|---|---|---|
+| Osakpolor Ogieriakhi | Team Lead & Data Platform Engineer | Led team coordination; provisioned Azure infrastructure, configured storage and Databricks connectivity, implemented data ingestion, and coordinated Lakeflow Jobs orchestration. |
+| Kate Chisom | Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
+| Immaculate Okoro| Data Engineer – Transformation & Analytics | Developed data transformation logic, contributed to data quality implementation, and collaborated on business logic development and analytical insights. |
+
+### Shared Contributions
+
+All three team members collaborated on business logic implementation, analytical problem-solving, and deriving insights to address KoboPay's business requirements.
 
 ---
 
