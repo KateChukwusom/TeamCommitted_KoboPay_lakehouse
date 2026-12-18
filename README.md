@@ -288,13 +288,18 @@ Unity Catalog
     │       └── landing_vol
     │
     ├── silver
+    │   ├── banks
+    │   ├── failed_payment_reasons
+    │   ├── transaction
+    │   ├── users
+    │   ├── wallets
     │
     └── gold
 ```
 
 The Bronze schema and its five tables are visible in the current Unity Catalog implementation.
 
-The Silver and Gold schemas represent the downstream organization of the platform.
+The Silver schema also maintained all five cleaned and standardized tables while Gold schemas represent the logical modeling of Business rules.
 
 ### 6.2 Unity Catalog Volume
 
@@ -356,7 +361,6 @@ Additional validation evidence, including source-to-target row counts, file disc
 
 ## 8. Data Transformation – Silver Layer
 
-**Status: In Progress**
 
 The Silver layer transforms raw Bronze datasets into standardized, consistent, and analytically reliable records.
 
@@ -372,6 +376,7 @@ The current transformation work covers:
 - Missing and invalid value handling.
 - Business-rule validation.
 - Data quality expectations using `@dp.expect`.
+- 
 
 ### 8.2 Data Type Standardization
 
@@ -383,20 +388,8 @@ Examples of standardized data types include:
 | Monetary values | `DECIMAL(18,2)` |
 | Integer-valued fields | `INT` |
 
-The final schema definitions will be documented alongside the validated Silver tables.
 
-### 8.3 Transformation Modules
-
-The current repository contains dedicated transformation modules, including:
-
-| Module | Responsibility |
-|---|---|
-| `silver.py` | Core Silver transformation logic. |
-| `silver_users.py` | Customer data cleaning and standardization. |
-| `silver_wallets.py` | Wallet data transformation and validation. |
-| Failed-payment and bank transformation module | Related failure and bank data transformations. |
-
-### 8.4 Data Quality Expectations
+### 8.3 Data Quality Expectations
 
 Lakeflow Declarative Pipelines expectations are used to define data quality conditions within the Silver transformation layer.
 
@@ -409,15 +402,15 @@ Each expectation specifies a condition that records must satisfy. The handling o
 
 **Status: Planned / In Progress**
 
-The Gold layer will contain business-oriented datasets designed to answer KoboPay's operational and financial questions.
+The Gold layer contains business-oriented datasets designed to answer KoboPay's operational and financial questions.
 
-The analytical outputs will be built on validated Silver datasets.
+The analytical outputs are built on validated Silver datasets.
 
 ### 9.1 Board Question 1: Failure Rate by Bank
 
 **Business question:** How bad are failed payments, and which banks are contributing most to transaction failures?
 
-Planned analysis:
+ Analysis:
 
 - Failed transaction rate by bank.
 - Transaction failure distribution.
@@ -428,7 +421,7 @@ Planned analysis:
 
 **Business question:** Where is money flowing during the festive season?
 
-Planned analysis:
+Analysis:
 
 - Transaction volume by sender state and receiving state.
 - Highest-volume transfer corridors.
@@ -439,7 +432,7 @@ Planned analysis:
 
 **Business question:** When is the transaction system under the most pressure?
 
-Planned analysis:
+Analysis:
 
 - Transaction volume by hour.
 - Identification of peak transaction periods.
@@ -451,7 +444,7 @@ All time-based analysis will use Lagos local time (Africa/Lagos), ensuring that 
 
 **Business question:** Are there accounts exhibiting potentially abusive transaction behaviour?
 
-Planned analysis:
+Analysis:
 
 - Accounts with unusually high failed transaction attempts.
 - Unusually large transfers.
@@ -484,7 +477,7 @@ Report:
 
 ### 9.6 Analytical Outputs
 
-The final Gold layer will support SQL-based analysis and/or Databricks dashboards.
+The final Gold layer supports SQL-based analysis and/or Databricks dashboards.
 
 Screenshots, SQL queries, and verified business findings will be included here after implementation.
 
@@ -834,9 +827,9 @@ pipelines/
     │   └── [Exploratory scripts and development work]
     │
     └── transformations/
+        ├── bronze.py
         ├── silver.py
-        ├── silver_users.py
-        ├── silver_wallets.py
+        ├── gold.py
         └── [Additional transformation modules]
 ```
 
