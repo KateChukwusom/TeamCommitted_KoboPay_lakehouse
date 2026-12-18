@@ -723,6 +723,15 @@ Compute selection and ingestion triggers reflect the actual workload rather than
 * **Incremental Trigger Optimization (`availableNow`):** Configured Auto Loader ingestion with `trigger(availableNow=True)` (triggered Lakeflow pipeline execution) rather than continuous 24/7 streaming. This processes all newly arrived files in micro-batches and immediately shuts down compute once caught up, eliminating idle cluster costs.
 * **Rationale:** Serverless compute was chosen over dedicated job clusters specifically for this project because it scales automatically to match workload demand, eliminates idle cluster spin-up and teardown overhead, and minimizes overall compute costs when paired with `availableNow` batch-style streaming triggers and aggressive auto-termination.
 
+### 14.2 Job Orchestration & Failure Alerting (`kobopay_job`)
+
+To ensure reliable production execution and rapid incident response, the Lakeflow Declarative Pipeline is orchestrated through a scheduled Databricks Job (`kobopay_job`) configured with targeted email alerting:
+
+* **Alerting Strategy:** Email notifications are enabled strictly on **Failure** events for all core engineering team members (`osakpolorogieriakhi@gmail.com`, `immaculateokoro11@gmail.com`, and `katechisom072@gmail.com`) to prevent notification fatigue while ensuring immediate visibility into pipeline errors.
+
+![KoboPay Lakehouse Architecture](images/image.png)
+
+
 ### 14.2 Incremental Processing
 
 Auto Loader supports incremental file discovery and processing.
