@@ -5,8 +5,7 @@ from pyspark.sql.functions import *
 
 
 # Bank name patterns mapped to the bank names in the banks reference table.
-# Patterns are checked in order and the first match wins, so "FIRST CITY"
-# must be listed before "FIRST BANK".
+# Patterns are checked in order and the first match wins
 bank_rules = [
     (r"^O-?PAY", "OPay"), (r"^MONIE", "Moniepoint"), (r"^(GT|GUARANTY)", "GTBank"),
     (r"^ACCESS", "Access Bank"), (r"^ZENITH", "Zenith Bank"), (r"^PALM", "PalmPay"),
@@ -18,9 +17,7 @@ bank_rules = [
     (r"^ECO", "Ecobank"), (r"^KEYSTONE", "Keystone Bank"),
 ]
 
-# State standardisation (used by users and transaction).
-# Bronze state has 87 spellings for 18 states (e.g. "LAG", "lagos", "Lagos State", "Abuja FCT").
-# Keys are upper-cased with any trailing " State" removed; values are the canonical names.
+# State standardisation 
 STATE_LOOKUP = {
     "ABIA": "Abia", "ABI": "Abia",
     "AKWA IBOM": "Akwa Ibom", "AKW": "Akwa Ibom",
@@ -60,7 +57,7 @@ TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3
 
 
 @dp.table(name="kobopay.silver.transaction")
-@dp.expect_or_drop("transaction_id_present", "transaction_id IS NOT NULL")   # the key must exist
+@dp.expect_or_drop("transaction_id_present", "transaction_id IS NOT NULL")   
 @dp.expect_all({
     "timestamp_parsed": "created_ts IS NOT NULL",
     "status_recognised": "status IN ('SUCCESS','FAILED','PENDING','REVERSED')",
@@ -68,7 +65,7 @@ TIER_LIMIT_SQL = "CASE user_kyc_tier WHEN 1 THEN 50000 WHEN 2 THEN 200000 WHEN 3
     "fee_valid": "fee IS NOT NULL",
     "failure_code_consistent": "(status = 'FAILED' AND failure_reason_code IS NOT NULL) OR (status != 'FAILED' AND failure_reason_code IS NULL)",
 })
-@dp.expect("valid_amount", "NOT is_invalid_amount")   # warn only: rows are kept, the rate is tracked
+@dp.expect("valid_amount", "NOT is_invalid_amount")   
 def silver_transaction():
 
     # Timestamp, ISO format: replace the 'T' with a space and cut off the +01:00 offset
@@ -136,7 +133,6 @@ def silver_transaction():
             ),
         )
 
-        # Amount and fee: convert text to numbers ("25" and "25.0" both become 25.00).
         # A missing amount stays NULL on purpose and is marked by is_invalid_amount below.
         .withColumn("amount", expr("try_cast(amount_ngn as decimal(18,2))"))
         .withColumn("fee", expr("try_cast(fee_ngn as decimal(18,2))"))
@@ -154,18 +150,18 @@ def silver_transaction():
         .withWatermark("_ingested_at", "7 days")
         .dropDuplicatesWithinWatermark(["transaction_id"])
 
-        # Data quality flags (rows are kept, never dropped)
+        # Data quality flags 
 
-        # 1. The payment failed but the customer's wallet was debited
+        # The payment failed but the customer's wallet was debited
         .withColumn("is_failed_but_debited", (col("status") == "FAILED") & (col("wallet_debited") == "Y"))
 
-        # 2. Created later than the load time, allowing one hour for local time versus UTC
+        #  Created later than the load time, allowing one hour for local time versus UTC
         .withColumn("is_future_dated", coalesce(col("created_ts") > col("_ingested_at") + expr("INTERVAL 1 HOUR"), lit(False)))
 
-        # 3. The amount is missing, zero or negative
+        #  The amount is missing, zero or negative
         .withColumn("is_invalid_amount", col("amount").isNull() | (col("amount") <= 0))
 
-        # 4. The sender wallet does not exist in the wallets table at processing time (stream-static join)
+        # The sender wallet does not exist in the wallets table at processing time 
         .join(broadcast(known_wallets), "sender_wallet_id", "left")
         .withColumn("is_orphan_sender", col("wallet_found").isNull())
         .drop("wallet_found")
@@ -187,7 +183,7 @@ def silver_banks():
     return (
         spark.read.table("kobopay.bronze.banks")
         .select(
-            trim(col("bank_code")).alias("bank_code"), # kept as text tp retain preceeding zero on codes e.g 011
+            trim(col("bank_code")).alias("bank_code"), 
             trim(col("bank_name")).alias("bank_name"),
             trim(col("bank_type")).alias("bank_type"),
             col("_ingested_at"),
@@ -254,21 +250,6 @@ def silver_users():
         )
     )
 
-
-# SILVER WALLETS (materialized view; source: bronze wallets + kobopay.silver.users)
-# Fixes applied:
-#   1. data types       : opened_date STRING to DATE, daily_limit_ngn and current_balance_ngn STRING to DECIMAL(18,2)
-#                         (bad values become NULL instead of failing)
-#   2. orphan wallets   : has_matching_user = 'Yes'/'No' for the 12 wallets (U99000-U99011) with no user
-#                         (kept, not dropped, so they can be reviewed)
-#   3. effective_status : 'Yes' only when the wallet is ACTIVE and its owner's account is ACTIVE, else 'No'
-#                         (bronze wallet_status is always ACTIVE, even for DORMANT users)
-#   4. multiple wallets : user_wallet_count; 394 users hold PERSONAL and MERCHANT wallets.
-#                         Count customers with COUNT(DISTINCT user_id), never COUNT(wallet_id).
-#   5. balance vs limit : balance_above_limit = 'Yes'/'No' (322 wallets). Informational only: the limit
-#                         caps daily spending, not the balance, so this is NOT an error.
-#   6. consistency      : expectations that daily_limit matches KYC tier and opened_date = user signup_date
-
 @dp.materialized_view(
     name="kobopay.silver.wallets",
     comment="Cleaned wallets: typed columns, effective_status derived from owner status, orphan wallets flagged"
@@ -299,28 +280,28 @@ def silver_wallets():
         .withColumn("_rn", row_number().over(latest))
         .filter("_rn = 1")
         .drop("_rn")
-        # 1. Cast to proper types (bad values become NULL instead of failing)
+        #  Cast to proper types (bad values become NULL instead of failing)
         .withColumn("opened_date", expr("try_to_date(opened_date, 'yyyy-MM-dd')"))
         .withColumn("daily_limit_ngn", expr("try_cast(daily_limit_ngn as decimal(18,2))"))
         .withColumn("current_balance_ngn", expr("try_cast(current_balance_ngn as decimal(18,2))"))
         .withColumn("wallet_status", upper(trim(col("wallet_status"))))
-        # 4. Number of wallets this user holds
+        #  Number of wallets this user holds
         .withColumn("user_wallet_count", count("wallet_id").over(per_user))
-        # Bring in owner details (left join keeps orphan wallets)
+        # Bring in owner details 
         .join(users, "user_id", "left")
-        # 2. Orphan wallet flag
+        # Orphan wallet flag
         .withColumn(
             "has_matching_user",
             when(col("user_account_status").isNotNull(), "Yes").otherwise("No")
         )
-        # 3. Effective status
+        #  Effective status
         .withColumn(
             "effective_status",
             when(
                 (col("wallet_status") == "ACTIVE") & (col("user_account_status") == "ACTIVE"), "Yes"
             ).otherwise("No")
         )
-        # 5. Balance above daily limit (informational flag)
+        # Balance above daily limit 
         .withColumn(
             "balance_above_limit",
             when(col("current_balance_ngn") > col("daily_limit_ngn"), "Yes").otherwise("No")
