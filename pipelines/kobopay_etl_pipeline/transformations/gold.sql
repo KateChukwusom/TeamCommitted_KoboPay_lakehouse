@@ -1,12 +1,4 @@
--- ============================================================================
--- KOBOPAY GOLD LAYER - Lakeflow / DLT pipeline file (SQL)
--- Every object is a MATERIALIZED VIEW. The pipeline works out the run order.
--- Prerequisite: the schema kobopay.gold must already exist.
--- ASSUMPTION: silver created_ts is UTC; business time is Africa/Lagos.
--- ============================================================================
-
-
--- ============================ 1. DIMENSIONS ============================
+----------------------DIMENSIONS ----------------------------------------
 
 -- Calendar: one row per day, 2022-2028, with a festive-season flag
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.dim_date
@@ -21,7 +13,7 @@ SELECT d                                   AS full_date,
        d BETWEEN DATE'2026-12-01' AND DATE'2026-12-31' AS is_festive_season   -- business to confirm
 FROM (SELECT explode(sequence(DATE'2022-01-01', DATE'2028-12-31', INTERVAL 1 DAY)) AS d);
 
--- Users: current profile of each user (no history kept)
+-- Users: current profile of each user
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.dim_user
 COMMENT 'Current profile of each user'
 AS
@@ -55,23 +47,23 @@ SELECT reason_code, reason_description, reason_category, is_retryable
 FROM kobopay.silver.failed_payment_reasons;
 
 
--- ================= 2. FACT_TRANSACTION (one row per transaction) =================
+-------------------------------- FACT_TRANSACTION ----------------------------------------------------------------
 
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.fact_transaction (
-  -- Data-quality rules: rows that break a rule are counted in the pipeline's quality metrics, not dropped
+  -- Data-quality rules
   CONSTRAINT transaction_id_present EXPECT (transaction_id IS NOT NULL),
   CONSTRAINT status_is_known        EXPECT (status IN ('SUCCESS', 'FAILED', 'PENDING', 'REVERSED')),
   CONSTRAINT failed_has_reason      EXPECT (NOT is_failed OR failure_reason_category IS NOT NULL)
 )
 COMMENT 'One row per transaction, in Lagos business time, with money-at-risk, duplicate and risk flags'
 AS
-WITH t AS (   -- Step 1: add Lagos time and a cleaned amount (NULL if amount is missing, zero or negative)
+WITH t AS (   -- Add Lagos time and a cleaned amount (NULL if amount is missing, zero or negative)
   SELECT *,
          from_utc_timestamp(created_ts, 'Africa/Lagos') AS ts_lagos,
          CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE amount END AS amount_valid
   FROM kobopay.silver.transaction),
 
-dup AS (      -- Step 2: for each successful, debited charge, find the previous identical charge on the same wallet
+dup AS (      -- For each successful, debited charge, find the previous identical charge on the same wallet
   SELECT transaction_id,
          LAG(transaction_id) OVER w AS prev_transaction_id,
          unix_timestamp(created_ts) - unix_timestamp(LAG(created_ts) OVER w) AS seconds_since_prev
@@ -79,7 +71,7 @@ dup AS (      -- Step 2: for each successful, debited charge, find the previous 
   WHERE status = 'SUCCESS' AND wallet_debited = 'Y' AND amount > 0
   WINDOW w AS (PARTITION BY sender_wallet_id, txn_type, bank_name, amount ORDER BY created_ts, transaction_id)),   -- FIX: txn_type
 
-x AS (        -- Step 3: attach sender state, failure reason and the duplicate result
+x AS (        -- Attach sender state, failure reason and the duplicate result
   SELECT t.*, u.state AS u_state, r.reason_category, r.is_retryable,
          d.prev_transaction_id, d.seconds_since_prev,
          COALESCE(d.seconds_since_prev <= 120, false) AS is_dup      -- repeat within 120 seconds = suspected double charge
@@ -88,7 +80,8 @@ x AS (        -- Step 3: attach sender state, failure reason and the duplicate r
   LEFT JOIN kobopay.silver.users u                  ON u.user_id = t.sender_user_id
   LEFT JOIN kobopay.silver.failed_payment_reasons r ON r.reason_code = t.failure_reason_code)
 
-SELECT                                    -- Step 4: final columns
+-- Final columns select
+SELECT                                
   transaction_id,
   -- When (Lagos business time; UTC kept for reference)
   created_ts                      AS created_ts_utc,
@@ -143,7 +136,7 @@ SELECT                                    -- Step 4: final columns
 FROM x;
 
 
--- ================ 3. USER_RISK (one row per user, suspicious-account rules) ================
+------------------------------ USER_RISK (one row per user, suspicious-account rules) -------------------------------
 
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.user_risk
 COMMENT 'One row per sender with the four suspicious-account rules and rules_hit'
@@ -181,7 +174,7 @@ SELECT s.*,
 FROM s;
 
 
--- ============================== 4. AGGREGATES ==============================
+------------------------------------ AGGREGATES -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -- Per bank per day: attempts, failures and failure reasons
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.agg_bank_daily
@@ -229,7 +222,7 @@ FROM kobopay.gold.fact_transaction
 GROUP BY transaction_date, transaction_hour;
 
 
--- ============================ 5. BUSINESS VIEWS (materialized) ============================
+--------------------------------------------------------BUSINESS VIEWS (materialized) -------------------------------------------
 
 -- Q1: failure rate by bank and month, plus failure reasons. December is partial: compare rates, not counts.
 CREATE OR REFRESH MATERIALIZED VIEW kobopay.gold.vw_bank_failure_monthly
