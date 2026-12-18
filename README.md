@@ -116,7 +116,7 @@ The architecture diagram will be maintained in the `docs/` directory.
 
 **Architecture diagram:** `docs/architecture.png`
 
-The diagram should illustrate:
+The diagram illustrates:
 
 - Azure Data Lake Storage Gen2 and the landing container.
 - Databricks Access Connector and Unity Catalog external location.
