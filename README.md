@@ -620,6 +620,9 @@ The orchestration design will account for:
 
 The final Job configuration and execution evidence will be documented here.
 
+![KoboPay Lakehouse Architecture](images/successful_run.png)
+
+
 ---
 
 ## 12. Setup and Execution
