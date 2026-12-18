@@ -117,7 +117,7 @@ The platform follows the Medallion architecture, separating raw ingestion, data 
 
 The architecture diagram will be maintained in the `docs/` directory.
 
-![KoboPay Lakehouse Architecture](docs/architecture.png)
+![KoboPay Lakehouse Architecture](images/architecture.jpeg)
 
 **Architecture diagram:** `docs/architecture.png`
 
