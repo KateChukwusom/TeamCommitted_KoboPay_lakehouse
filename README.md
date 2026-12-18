@@ -398,19 +398,11 @@ The current repository contains dedicated transformation modules, including:
 
 ### 8.4 Data Quality Expectations
 
-Lakeflow Declarative Pipelines expectations are used to define data quality conditions.
+Lakeflow Declarative Pipelines expectations are used to define data quality conditions within the Silver transformation layer.
 
-The project will document the outcome of each expectation, including whether invalid records are:
+Each expectation specifies a condition that records must satisfy. The handling of records that violate these conditions is defined by the project's data quality policy.
 
-- Retained with warnings.
-- Dropped.
-- Rejected through pipeline failure.
-- Quarantined for investigation.
-
-The final policy will be documented per dataset and expectation rather than assuming every invalid record should be handled identically.
-
-Full schema definitions, expectation outcomes, and profiling metrics will be added following shared pipeline execution and validation.
-
+**The handling strategy for each expectation, including whether invalid records are retained, dropped, or cause pipeline failure, is documented in** [Section 10: Pipeline Reliability and Data Quality](#10-pipeline-reliability-and-data-quality).
 ---
 
 ## 9. Gold Layer and Business Analytics
@@ -521,17 +513,27 @@ Duplicate handling will cover two distinct scenarios:
 
 These cases require different matching strategies and will be documented separately.
 
-### 10.3 Data Quality
+### 10.3 Data Quality and Invalid Record Handling
 
-Data quality expectations will enforce appropriate conditions on transaction, user, wallet, and reference datasets.
+Lakeflow Declarative Pipelines expectations are used to enforce data quality conditions across the source datasets.
 
-The handling policy will distinguish between records that can be safely corrected, records that should be rejected, and records that require investigation.
+For identifier validation, the project adopts different handling policies based on the dataset:
+
+| Dataset | Data Quality Policy | Reason |
+|---|---|---|
+| Users | Fail the pipeline | Invalid user identifiers can compromise downstream relationships and customer-level analysis. |
+| Transactions | Fail the pipeline | Invalid transaction identifiers affect transaction integrity, deduplication, and financial reconciliation. |
+| Banks | Retain records with warnings | Invalid bank identifiers are flagged for investigation without immediately stopping ingestion. |
+| Failed Payment Reasons | Retain records with warnings | Invalid identifiers are flagged while preserving source records for investigation. |
+| Wallets | Retain records with warnings | Invalid wallet identifiers affect transaction integrity, deduplication, and financial reconciliation.|
+
+This policy distinguishes between datasets where identifier integrity is critical to downstream processing and datasets where retaining records for further investigation is preferred.
 
 ### 10.4 Schema Handling
 
 The ingestion and transformation processes must account for differences in source file formats and unexpected schema changes.
 
-The final implementation will document:
+The final implementation documents:
 
 - Supported source formats.
 - Schema inference or explicit schema definitions.
@@ -541,13 +543,14 @@ The final implementation will document:
 
 ### 10.5 Retries and Failure Alerts
 
-Lakeflow Jobs will be configured to support retries and failure notifications.
+Lakeflow Jobs are configured to support retries and failure notifications.
 
-The final documentation will include the configured retry policy, notification mechanism, and evidence of failure handling.
+The final documentation  include the configured retry policy, notification mechanism, and evidence of failure handling.
+
 
 ### 10.6 Validation and Testing
 
-The following validation checks will form part of the project evidence.
+The following validation checks form part of the project evidence.
 
 | Validation | Expected outcome |
 |---|---|
@@ -558,7 +561,6 @@ The following validation checks will form part of the project evidence.
 | Gold validation | Business metrics reconcile with validated Silver records. |
 | Failed-but-debited reconciliation | Reported amounts reconcile with underlying wallet and transaction records. |
 
-Actual validation queries and execution results will be included as they are implemented and tested.
 
 ---
 
