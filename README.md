@@ -774,6 +774,8 @@ Pipeline execution frequency reflects the arrival pattern of the source files.
 
 Since the transaction data arrives in weekly batches, scheduling should avoid unnecessary executions when no new data is available.
 
+![KoboPay Lakehouse Architecture](images/Triggers.png)
+
 ### 14.4 Table Optimization
 
 As data volumes grow, Delta Lake optimization techniques can improve query performance and storage efficiency.
