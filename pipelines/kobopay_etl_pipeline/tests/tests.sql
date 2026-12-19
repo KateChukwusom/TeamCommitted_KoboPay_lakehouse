@@ -1,7 +1,7 @@
 
-/* ============================= 6. VALIDATION TESTS ============================= */
+----------- VALIDATION TESTS --------------
 
--- A. Structural tests: every row should return passed = true after each load
+-- Structural tests: every row should return passed = true after each load
 SELECT 'row count matches silver' AS test,
        (SELECT COUNT(*) FROM kobopay.gold.fact_transaction) = (SELECT COUNT(*) FROM kobopay.silver.transaction) AS passed
 UNION ALL SELECT 'transaction_id is unique',
@@ -24,7 +24,7 @@ UNION ALL SELECT 'agg_hourly_activity attempts = fact rows',
 UNION ALL SELECT 'user_risk covers every sender',
        (SELECT COUNT(*) FROM kobopay.gold.user_risk) = (SELECT COUNT(DISTINCT sender_user_id) FROM kobopay.gold.fact_transaction);
 
--- B. Regression tests for the silver snapshot used in this analysis (counts change as data grows)
+-- Regression tests for the silver snapshot used in this analysis 
 SELECT 'fact rows = 216,087' AS test, (SELECT COUNT(*) FROM kobopay.gold.fact_transaction) = 216087 AS passed
 UNION ALL SELECT 'unknown-sender rows = 540', (SELECT COUNT(*) FROM kobopay.gold.fact_transaction WHERE sender_state = 'UNKNOWN') = 540
 UNION ALL SELECT 'unknown-bank rows = 648',   (SELECT COUNT(*) FROM kobopay.gold.fact_transaction WHERE bank_name = 'UNKNOWN') = 648
