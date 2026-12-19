@@ -703,10 +703,12 @@ Results must be calculated from validated Gold datasets and reconciled against t
 
 | Board question | Key result | Supporting evidence |
 |---|---|---|
-| Failure rate by bank | To be populated | Gold SQL / Dashboard |
-| Top transfer corridors | To be populated | Gold SQL / Dashboard |
-| Peak transaction hours | To be populated | Gold SQL / Dashboard |
-| Suspicious accounts | To be populated | Detection rules / SQL |
+| Failure rate by bank | Wema Bank | Dashboard |
+| Top transfer corridors | Lagos to Lagos | Dashboard |
+| Peak transaction hours | 8:00 pm Lagos Time | Dashboard |
+| Suspicious accounts | Heavy failures | Detection rules | 
+
+
 
 ### 13.2 Bonus Results
 
@@ -719,10 +721,15 @@ Results must be calculated from validated Gold datasets and reconciled against t
 
 ### 13.3 Evidence
 
+#### 13.3.1 Link to the Dashboard:
+
+[View the Azure Databricks Dashboard](https://adb-7405617642832210.10.azuredatabricks.net/dashboardsv3/01f1fb3d2a5f1fd1aeb1c96f8d0520c7/published?o=7405617642832210)
+
+
+
 The final submission will include:
 
 - Gold table schemas.
-- SQL queries used to generate the results.
 - Dashboard screenshots, where applicable.
 - Validation and reconciliation results.
 - Pipeline execution evidence.
