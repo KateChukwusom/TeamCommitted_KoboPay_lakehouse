@@ -727,10 +727,9 @@ Results must be calculated from validated Gold datasets and reconciled against t
 
 
 
-The final submission will include:
+The final submission includes:
 
-- Gold table schemas.
-- Dashboard screenshots, where applicable.
+- Dashboard screenshots.
 - Validation and reconciliation results.
 - Pipeline execution evidence.
 
