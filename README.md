@@ -412,7 +412,7 @@ Lakeflow Declarative Pipelines expectations are used to define data quality cond
 Each expectation specifies a condition that records must satisfy. The handling of records that violate these conditions is defined by the project's data quality policy.
 
 **The handling strategy for each expectation, including whether invalid records are retained, dropped, or cause pipeline failure, is documented in** [Section 10: Pipeline Reliability and Data Quality](#10-pipeline-reliability-and-data-quality).
----
+
 
 ## 9. Gold Layer and Business Analytics
 
@@ -437,16 +437,8 @@ Results are calculated from validated Gold datasets and reconciled against the u
 | Suspicious accounts | Heavy failures | Detection rules | 
 
 
-### 9.3 Bonus Results
-
-| Metric | Result |
-|---|---|
-| Customers affected by double charges | Pending analysis |
-| Total duplicate charges (₦) | Pending analysis |
-| Failed-but-debited transactions | Pending analysis |
-| Total failed-but-debited amount (₦) | Pending analysis |
-The analytical rules and thresholds used to identify suspicious accounts is explicitly documented.
-
+### 9.3 
+![Kobopay_dashboard](images/Dashboard_images/dashboard.png)
 
 [View the Azure Databricks Dashboard](https://adb-7405617642832210.10.azuredatabricks.net/dashboardsv3/01f1fb3d2a5f1fd1aeb1c96f8d0520c7/published?o=7405617642832210)
 
