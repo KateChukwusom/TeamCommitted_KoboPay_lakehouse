@@ -774,7 +774,7 @@ Pipeline execution frequency reflects the arrival pattern of the source files.
 
 Since the transaction data arrives in weekly batches, scheduling should avoid unnecessary executions when no new data is available.
 
-![KoboPay Lakehouse Architecture](images/Triggers.png)
+![KoboPay Lakehouse Architecture](images/Trigger.png)
 
 ### 14.4 Table Optimization
 
@@ -928,12 +928,12 @@ The table below distinguishes completed infrastructure and ingestion work from o
 | Five Bronze source tables | Completed |
 | Silver transformation modules | Completed |
 | Silver data quality validation | Completed |
-| Gold analytical models | Pending |
-| Lakeflow Job configuration and validation | Pending verification |
+| Gold analytical models | Completed |
+| Lakeflow Job configuration and validation | Verified |
 | Reliability and repeat-run testing | verified |
 | Architecture diagram | Completed |
-| Board-level analytical results | Pending |
-| Cost configuration evidence | Pending documentation |
+| Board-level analytical results | Completed |
+| Cost configuration evidence | Completed |
 
 
 
