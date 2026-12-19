@@ -537,14 +537,6 @@ Lakeflow Jobs are configured to support retries and failure notifications.
 The final documentation  include the configured retry policy, notification mechanism, and evidence of failure handling.
 
 
-### 10.6 Validation and Testing
-
-The following validation checks form part of the project evidence.
-
-
-![KoboPay Lakehouse Architecture](images/successful_run.png)
-
-
 ---
 
 ## 11. Pipeline Orchestration
@@ -644,9 +636,9 @@ Once the environment and pipeline configuration are ready:
 
 ### 12.6 Execute the Lakeflow Job
 
-The Lakeflow Job configuration will be documented with its task dependencies, scheduling settings, retry policy, and notification configuration.
+The Lakeflow Job configuration is documented with its task dependencies, scheduling settings, retry policy, and notification configuration.
 
-**Note:** Exact execution commands and configuration values will be added after the final Job setup is documented.
+![KoboPay Lakehouse Architecture](images/successful_run.png)
 
 ---
 
