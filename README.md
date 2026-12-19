@@ -420,80 +420,45 @@ The Gold layer contains business-oriented datasets designed to answer KoboPay's 
 
 The analytical outputs are built on validated Silver datasets.
 
-### 9.1 Board Question 1: Failure Rate by Bank
 
-**Business question:** How bad are failed payments, and which banks are contributing most to transaction failures?
+## 9.1. Results and Business Insights
 
- Analysis:
+This section contains the final findings presented to the KoboPay board.
 
-- Failed transaction rate by bank.
-- Transaction failure distribution.
-- Comparison of failure rates during December against the available baseline period.
-- Failure reasons and their distribution across banking partners.
+Results are calculated from validated Gold datasets and reconciled against the underlying Silver records.
 
-### 9.2 Board Question 2: Top Transfer Corridors
+### 9.2 Board Question Results
 
-**Business question:** Where is money flowing during the festive season?
+| Board question | Key result | Supporting evidence |
+|---|---|---|
+| Failure rate by bank | Wema Bank | Dashboard |
+| Top transfer corridors | Lagos to Lagos | Dashboard |
+| Peak transaction hours | 8:00 pm Lagos Time | Dashboard |
+| Suspicious accounts | Heavy failures | Detection rules | 
 
-Analysis:
 
-- Transaction volume by sender state and receiving state.
-- Highest-volume transfer corridors.
-- Changes in transfer patterns during December.
-- Geographic distribution of transaction activity.
+### 9.3 Bonus Results
 
-### 9.3 Board Question 3: Peak Transaction Hours
+| Metric | Result |
+|---|---|
+| Customers affected by double charges | Pending analysis |
+| Total duplicate charges (₦) | Pending analysis |
+| Failed-but-debited transactions | Pending analysis |
+| Total failed-but-debited amount (₦) | Pending analysis |
+The analytical rules and thresholds used to identify suspicious accounts is explicitly documented.
 
-**Business question:** When is the transaction system under the most pressure?
 
-Analysis:
+[View the Azure Databricks Dashboard](https://adb-7405617642832210.10.azuredatabricks.net/dashboardsv3/01f1fb3d2a5f1fd1aeb1c96f8d0520c7/published?o=7405617642832210)
 
-- Transaction volume by hour.
-- Identification of peak transaction periods.
-- Comparison of activity across festive-season dates.
-
-All time-based analysis will use Lagos local time (Africa/Lagos), ensuring that reported peak hours reflect Nigerian operating hours.
-
-### 9.4 Board Question 4: Suspicious Accounts
-
-**Business question:** Are there accounts exhibiting potentially abusive transaction behaviour?
-
-Analysis:
-
-- Accounts with unusually high failed transaction attempts.
-- Unusually large transfers.
-- Transactions occurring at unusual hours.
-- Combinations of suspicious transaction patterns.
-
-The analytical rules and thresholds used to identify suspicious accounts will be explicitly documented.
-
-### 9.5 Bonus Analysis
-
-**Double charges**
-
-Identify customers who were charged more than once for the same underlying transaction, using transaction-level timestamps and appropriate matching criteria.
-
-Report:
-
-- Number of affected customers.
-- Number of duplicate charges.
-- Total duplicate amount in Naira.
-
-**Failed but debited transactions**
-
-Identify failed transactions associated with actual wallet debits.
-
-Report:
-
-- Number of affected transactions.
-- Number of affected customers.
-- Total amount debited in Naira despite transaction failure.
 
 ### 9.6 Analytical Outputs
 
-The final Gold layer supports SQL-based analysis and/or Databricks dashboards.
+The final Gold layer supports SQL-based analysis and Databricks dashboards.
 
-Screenshots, SQL queries, and verified business findings will be included here after implementation.
+verified business findings are included after implementation.
+
+![KoboPay Lakehouse Architecture](images/gold_layer_testing.jpeg
+
 
 ---
 
@@ -576,14 +541,8 @@ The final documentation  include the configured retry policy, notification mecha
 
 The following validation checks form part of the project evidence.
 
-| Validation | Expected outcome |
-|---|---|
-| Bronze source-to-target reconciliation | Source and ingested records reconcile. |
-| Repeated pipeline execution | No unintended duplicate records. |
-| Silver transaction uniqueness | No duplicate business transaction identifiers under the agreed deduplication rules. |
-| Monetary validation | Invalid or negative monetary values are handled according to defined rules. |
-| Gold validation | Business metrics reconcile with validated Silver records. |
-| Failed-but-debited reconciliation | Reported amounts reconcile with underlying wallet and transaction records. |
+
+![KoboPay Lakehouse Architecture](images/successful_run.png)
 
 
 ---
@@ -621,8 +580,6 @@ The orchestration design will account for:
 The final Job configuration and execution evidence here.
 
 ![KoboPay Lakehouse Architecture](images/pipeline.png)
-
-![KoboPay Lakehouse Architecture](images/successful_run.png)
 
 
 ---
@@ -693,39 +650,8 @@ The Lakeflow Job configuration will be documented with its task dependencies, sc
 
 ---
 
-## 13. Results and Business Insights
 
-This section will contain the final findings presented to the KoboPay board.
-
-Results must be calculated from validated Gold datasets and reconciled against the underlying Silver records.
-
-### 13.1 Board Question Results
-
-| Board question | Key result | Supporting evidence |
-|---|---|---|
-| Failure rate by bank | Wema Bank | Dashboard |
-| Top transfer corridors | Lagos to Lagos | Dashboard |
-| Peak transaction hours | 8:00 pm Lagos Time | Dashboard |
-| Suspicious accounts | Heavy failures | Detection rules | 
-
-
-
-### 13.2 Bonus Results
-
-| Metric | Result |
-|---|---|
-| Customers affected by double charges | Pending analysis |
-| Total duplicate charges (₦) | Pending analysis |
-| Failed-but-debited transactions | Pending analysis |
-| Total failed-but-debited amount (₦) | Pending analysis |
-
-### 13.3 Evidence
-
-#### 13.3.1 Link to the Dashboard:
-
-[View the Azure Databricks Dashboard](https://adb-7405617642832210.10.azuredatabricks.net/dashboardsv3/01f1fb3d2a5f1fd1aeb1c96f8d0520c7/published?o=7405617642832210)
-
-
+### 13. Evidence
 
 The final submission includes:
 
@@ -756,10 +682,10 @@ To ensure reliable production execution and rapid incident response, the Lakeflo
 
 * **Alerting Strategy:** Email notifications are enabled strictly on **Failure** events for all core engineering team members (`osakpolorogieriakhi@gmail.com`, `immaculateokoro11@gmail.com`, and `katechisom072@gmail.com`) to prevent notification fatigue while ensuring immediate visibility into pipeline errors.
 
-![KoboPay Lakehouse Architecture](images/image.png)
-
-
 ![KoboPay Lakehouse Architecture](images/failed_alert.png)
+
+
+![KoboPay Lakehouse Architecture](images/image.png)
 
 
 ### 14.2 Incremental Processing
